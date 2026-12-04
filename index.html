@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظم المهام اليومية</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --high: #dc2626;
+      --med: #d97706;
+      --low: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 14px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      flex: 1;
+      min-width: 120px;
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 18px;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    input[type="text"],
+    select {
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-add {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    .filters {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--high);
+      font-size: 13px;
+      padding: 7px 10px;
+    }
+
+    .task-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .task-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 15px;
+      word-break: break-word;
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .p-high { background: #fee2e2; color: var(--high); }
+    .p-med  { background: #fef3c7; color: var(--med); }
+    .p-low  { background: #d1fae5; color: var(--low); }
+
+    .btn-del {
+      background: #fee2e2;
+      color: var(--high);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>منظم المهام اليومية</h1>
+    <p class="subtitle">رتّب مهامك حسب الأولوية وتابع إنجازك اليومي بسهولة</p>
+
+    <div class="stats">
+      <div class="stat-box">إجمالي المهام <strong id="totalCount">0</strong></div>
+      <div class="stat-box">المنجزة <strong id="doneCount">0</strong></div>
+      <div class="stat-box">المتبقية <strong id="leftCount">0</strong></div>
+    </div>
+
+    <form class="add-form" id="taskForm">
+      <input type="text" id="taskInput" placeholder="اكتب مهمة جديدة لليوم..." required />
+      <select id="prioritySelect">
+        <option value="high">أولوية عالية</option>
+        <option value="med" selected>أولوية متوسطة</option>
+        <option value="low">أولوية منخفضة</option>
+      </select>
+      <button type="submit" class="btn-add">+ إضافة</button>
+    </form>
+
+    <div class="filters">
+      <div class="filter-btns">
+        <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+        <button type="button" class="filter-btn" data-filter="active">الحالية</button>
+        <button type="button" class="filter-btn" data-filter="done">المنجزة</button>
+      </div>
+      <button type="button" class="btn-clear" id="clearDoneBtn">حذف المنجز</button>
+    </div>
+
+    <ul class="task-list" id="taskList"></ul>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "daily_tasks_v1";
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentFilter = "all";
+
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const prioritySelect = document.getElementById("prioritySelect");
+    const taskList = document.getElementById("taskList");
+    const clearDoneBtn = document.getElementById("clearDoneBtn");
+
+    const priorityLabels = {
+      high: { text: "أولوية عالية", cls: "p-high" },
+      med:  { text: "أولوية متوسطة", cls: "p-med" },
+      low:  { text: "أولوية منخفضة", cls: "p-low" }
+    };
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function render() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("doneCount").textContent = done;
+      document.getElementById("leftCount").textContent = total - done;
+
+      const filtered = tasks.filter(t => {
+        if (currentFilter === "active") return !t.done;
+        if (currentFilter === "done") return t.done;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        taskList.innerHTML = `<div class="empty">لا توجد مهام في هذا القسم حالياً.</div>`;
+        return;
+      }
+
+      taskList.innerHTML = filtered.map(task => {
+        const p = priorityLabels[task.priority] || priorityLabels.med;
+        return `
+          <li class="task-item ${task.done ? "done" : ""}">
+            <div class="task-main">
+              <input type="checkbox" ${task.done ? "checked" : ""} onchange="toggleTask('${task.id}')" />
+              <span class="task-title">${escapeHtml(task.title)}</span>
+              <span class="badge ${p.cls}">${p.text}</span>
+            </div>
+            <button type="button" class="btn-del" onclick="deleteTask('${task.id}')">حذف</button>
+          </li>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    taskForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const title = taskInput.value.trim();
+      if (!title) return;
+      tasks.unshift({
+        id: Date.now().toString(),
+        title,
+        priority: prioritySelect.value,
+        done: false
+      });
+      saveTasks();
+      render();
+      taskInput.value = "";
+      taskInput.focus();
+    });
+
+    window.toggleTask = function(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      saveTasks();
+      render();
+    };
+
+    window.deleteTask = function(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      render();
+    };
+
+    clearDoneBtn.addEventListener("click", () => {
+      tasks = tasks.filter(t => !t.done);
+      saveTasks();
+      render();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
